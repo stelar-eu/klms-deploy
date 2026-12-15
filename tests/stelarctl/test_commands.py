@@ -741,7 +741,7 @@ def test_init_workspace_creates_directory_lib_and_jsonnetfile(tmp_path):
     assert jsonnetfile["version"] == 1
     assert jsonnetfile["legacyImports"] is True
     dependencies = jsonnetfile["dependencies"]
-    assert len(dependencies) == 6
+    assert len(dependencies) == 5
     assert dependencies[0] == {
         "source": {
             "git": {
@@ -758,7 +758,6 @@ def test_init_workspace_creates_directory_lib_and_jsonnetfile(tmp_path):
         "https://github.com/grafana/jsonnet-libs.git",
         "https://github.com/jsonnet-libs/docsonnet.git",
         "https://github.com/jsonnet-libs/k8s-libsonnet.git",
-        "https://github.com/jsonnet-libs/xtd.git",
     }
     assert progress.events == [
         ("creating_directory", str(workspace)),
@@ -802,7 +801,7 @@ def test_init_workspace_adds_missing_dependencies_to_existing_jsonnetfile(
     assert (workspace / "lib").is_dir()
     jsonnetfile = read_jsonnetfile(workspace)
     assert jsonnetfile["existing"] is True
-    assert len(jsonnetfile["dependencies"]) == 6
+    assert len(jsonnetfile["dependencies"]) == 5
     assert jsonnetfile["dependencies"][0]["version"] == "custom-pin"
     assert progress.events == [
         ("directory_exists", str(workspace)),
@@ -912,7 +911,7 @@ def test_init_workspace_merges_missing_top_level_fields(tmp_path):
     jsonnetfile = read_jsonnetfile(workspace)
     assert jsonnetfile["version"] == 1
     assert jsonnetfile["legacyImports"] is True
-    assert len(jsonnetfile["dependencies"]) == 6
+    assert len(jsonnetfile["dependencies"]) == 5
 
 
 def test_init_workspace_rejects_missing_packaged_template(
@@ -2575,7 +2574,7 @@ def test_workspace_init_cli_adds_missing_dependencies(tmp_path):
     )
 
     assert result.exit_code == 0
-    assert len(read_jsonnetfile(workspace)["dependencies"]) == 6
+    assert len(read_jsonnetfile(workspace)["dependencies"]) == 5
     assert (
         f"🖊️ Adding missing lake dependencies to "
         f"{str(workspace / 'jsonnetfile.json')!r}..."
