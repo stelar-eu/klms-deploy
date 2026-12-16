@@ -13,7 +13,11 @@ from stelar.deploy.models.product import (
     ProductValidationFailure,
     ProductValidator,
 )
-from stelar.deploy.operations import add_lake_environment, minimal_product
+from stelar.deploy.operations import (
+    add_lake_environment,
+    minimal_product,
+    product_to_fullspec,
+)
 from stelar.deploy.operations.minimal_product import (
     CommandError,
     DEFAULT_MINIMAL_SECRET_NAMES,
@@ -70,7 +74,7 @@ def test_build_minimal_product_validates_against_feature_model():
     klms = fullspec["klms"]
 
     assert klms["optional_components"] == []
-    assert klms["cluster"] == []
+    assert "cluster" not in klms
     assert klms["postgres"]["volume"] == ["pvc"]
     assert klms["solr"]["volume"] == ["pvc"]
     assert klms["minio"]["volume"] == ["pvc"]
@@ -81,6 +85,35 @@ def test_build_minimal_product_validates_against_feature_model():
     assert klms["minio"]["API_DOMAIN"] == "https://minio.example.test"
     assert klms["minio"]["CONSOLE_DOMAIN"] == "https://klms.example.test/s3"
     assert klms["minio"]["IMAGE"] == "stelareu/minio:latest"
+
+
+@pytest.mark.parametrize("selection", [[], {}])
+def test_lake_create_omits_empty_legacy_cluster_group(tmp_path, selection):
+    workspace = make_workspace(tmp_path / "workspace")
+    add_lake_environment("dev", workspace)
+    product = build_minimal_product(minimal_config())
+    product["spec"]["cluster"] = selection
+    product_path = workspace / "previous.yaml"
+    product_path.write_text(yaml.safe_dump(product), encoding="utf-8")
+
+    fullspec = product_to_fullspec(product_path, "dev", workspace)
+
+    assert "cluster" not in fullspec["klms"]
+    saved = json.loads((workspace / "dev" / "previous.json").read_text())
+    assert saved == product
+
+
+def test_lake_create_rejects_removed_cluster_selections(tmp_path):
+    workspace = make_workspace(tmp_path / "workspace")
+    add_lake_environment("dev", workspace)
+    product = build_minimal_product(minimal_config())
+    product["spec"]["cluster"] = ["prometheus", "grafana"]
+    product_path = workspace / "previous.yaml"
+    product_path.write_text(yaml.safe_dump(product), encoding="utf-8")
+
+    with pytest.raises(ProductValidationFailure, match="Unexpected field cluster"):
+        product_to_fullspec(product_path, "dev", workspace)
+    assert not (workspace / "dev" / "previous_fullspec.json").exists()
 
 
 def test_build_minimal_product_omits_defaulted_secret_names_from_product():
@@ -352,7 +385,7 @@ def test_lake_create_minimal_cli_generates_product_without_secret_values(tmp_pat
     assert "namespace" not in product["spec"]
     assert product["spec"]["dynamicStorageClass"] == "longhorn"
     assert product["spec"]["dynamic_volume_storage_class"] == "csi-hostpath-sc"
-    assert product["spec"]["cluster"] == []
+    assert "cluster" not in product["spec"]
     assert product["spec"]["optional_components"] == []
     assert product["spec"]["ingress"]["tls"] == ["cert_manager"]
     assert "manual_tls" not in product["spec"]["ingress"]

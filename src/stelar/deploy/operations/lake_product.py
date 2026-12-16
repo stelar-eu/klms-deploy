@@ -64,6 +64,10 @@ def product_data_to_fullspec(
         product_name or product_name_from_path(product_source)
     )
     product = validate_product_data(product_source, product_data)
+    if product.spec.get("cluster") in ([], {}):
+        # Older product files may explicitly select no cluster features.
+        product.spec = dict(product.spec)
+        del product.spec["cluster"]
     fullspec = ProductValidator(feature_model).validate(product)
     validate_fullspec_scheme_tls_consistency(fullspec)
 

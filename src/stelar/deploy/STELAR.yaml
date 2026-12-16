@@ -589,11 +589,3 @@ root:
                       type: string
 
         - name: network_policy
-
-    # This group represents cluster components that we may use,
-    # although they are not strictly speaking mandatory.
-    - group_name: cluster
-      rel: optional
-      members:
-        - name: prometheus
-        - name: grafana

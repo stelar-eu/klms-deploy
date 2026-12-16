@@ -38,6 +38,10 @@ ENV/<productName>.json
 ENV/<productName>_fullspec.json
 ```
 
+Older products can still have an empty `cluster` selection. `lake create` omits
+this field from the fullspec. Remove any `cluster` selections for the former
+Prometheus and Grafana placeholders before regenerating a product.
+
 `spec.stelar.active_product` is only the local render selection consumed by
 `main.jsonnet`. The cluster source of truth after bootstrap is the ConfigMap
 `stelar-lake-state` in the target namespace. That ConfigMap stores the product

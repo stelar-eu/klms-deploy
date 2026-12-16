@@ -67,7 +67,6 @@ def build_minimal_product(config: MinimalProductConfig) -> JsonObject:
         "ROOT_DOMAIN": config.root_domain,
         "PRIMARY_SUBDOMAIN": config.primary_subdomain,
         "optional_components": [],
-        "cluster": [],
         "postgres": {"volume": ["pvc"]},
         "api": {
             "SMTP_SERVER": config.smtp_server,
